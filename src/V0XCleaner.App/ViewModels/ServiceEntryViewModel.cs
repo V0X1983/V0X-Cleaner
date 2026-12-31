@@ -1,5 +1,6 @@
 using V0XCleaner.Core.Abstractions;
 using V0XCleaner.Core.Models;
+using V0XCleaner.Services.Startup;
 
 namespace V0XCleaner.App.ViewModels;
 
@@ -14,6 +15,9 @@ public sealed class ServiceEntryViewModel(WindowsServiceEntry entry, IWindowsSer
     public string Name => Entry.DisplayName;
 
     public string Publisher => Entry.Publisher;
+
+    /// <summary>Explication affichée dans l'infobulle.</summary>
+    public StartupAdvice Advice { get; } = StartupAdvisor.DescribeService(entry.Name, entry.Publisher);
 
     public string FilePath => Entry.FilePath;
 

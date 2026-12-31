@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Démarrage : une infobulle explique chaque programme, tâche et service (à quoi il sert, s'il est obligatoire) ; pour un programme ou un service non reconnu, un clic sur « ? » lance une recherche Web.
 - Démarrage : la liste est rechargée à chaque ouverture de la page, pour refléter les changements faits dans Windows.
 
 ## 0.2.1

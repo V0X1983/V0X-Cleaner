@@ -3,6 +3,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using V0XCleaner.Core.Abstractions;
 using V0XCleaner.Core.Models;
+using V0XCleaner.Services.Startup;
 
 namespace V0XCleaner.App.ViewModels;
 
@@ -31,6 +32,10 @@ public partial class StartupEntryViewModel : ObservableObject
     [ObservableProperty]
     private string _publisher = string.Empty;
 
+    /// <summary>Explication affichée dans l'infobulle ; complétée quand le fichier a été lu.</summary>
+    [ObservableProperty]
+    private StartupAdvice _advice;
+
     [ObservableProperty]
     private bool _isEnabled;
 
@@ -48,6 +53,7 @@ public partial class StartupEntryViewModel : ObservableObject
         Entry = entry;
         _manager = manager;
         FilePath = V0XCleaner.Services.CommandLineHelper.ExtractFilePath(entry.Command);
+        _advice = StartupAdvisor.Describe(FilePath, entry.Command, entry.Location);
         _isEnabled = entry.IsEnabled; // affectation directe : ne déclenche pas OnIsEnabledChanged
     }
 
@@ -58,7 +64,9 @@ public partial class StartupEntryViewModel : ObservableObject
         {
             if (File.Exists(FilePath))
             {
-                Publisher = FileVersionInfo.GetVersionInfo(FilePath).CompanyName?.Trim() ?? string.Empty;
+                var info = FileVersionInfo.GetVersionInfo(FilePath);
+                Publisher = info.CompanyName?.Trim() ?? string.Empty;
+                Advice = StartupAdvisor.Describe(FilePath, Entry.Command, Entry.Location, info.FileDescription);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)

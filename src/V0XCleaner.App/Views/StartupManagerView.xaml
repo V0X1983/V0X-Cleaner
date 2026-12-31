@@ -22,7 +22,34 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                        <!-- Infobulle d'explication sur le nom et l'icône « i » -->
+                        <DockPanel Background="Transparent" HorizontalAlignment="Left" ToolTipService.InitialShowDelay="200">
+                            <DockPanel.ToolTip>
+                                <ToolTip>
+                                    <StackPanel MaxWidth="340">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Advice.Purpose}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        <TextBlock Text="Obligatoire ?" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                        <TextBlock Text="{Binding Advice.Advice}" TextWrapping="Wrap" />
+                                        <TextBlock Text="Cliquez sur « ? » pour chercher ce nom sur le Web." FontStyle="Italic" Margin="0,8,0,0" TextWrapping="Wrap"
+                                                   Visibility="{Binding Advice.SearchTerm, Converter={StaticResource NullOrEmptyToVisibilityConverter}}" />
+                                    </StackPanel>
+                                </ToolTip>
+                            </DockPanel.ToolTip>
+                            <!-- Pastille « ? » de couleur ; pour un élément non reconnu, un clic lance la recherche sur le Web -->
+                            <Button DockPanel.Dock="Right" Width="20" Height="20" Margin="8,0,0,0" VerticalAlignment="Center"
+                                    Cursor="Help" Tag="{Binding Advice}" Click="HelpButton_Click" AutomationProperties.Name="Aide">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="10" Background="{DynamicResource BrushAccent}">
+                                            <TextBlock Text="?" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource BrushOnAccent}" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
                         <TextBlock Text="{Binding StatusMessage}" FontSize="11" Foreground="{StaticResource BrushDanger}" TextWrapping="Wrap"
                                    Visibility="{Binding StatusMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}" />
                     </StackPanel>
@@ -74,7 +101,34 @@
                         <ColumnDefinition Width="44" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                        <!-- Infobulle d'explication sur le nom et l'icône « i » -->
+                        <DockPanel Background="Transparent" HorizontalAlignment="Left" ToolTipService.InitialShowDelay="200">
+                            <DockPanel.ToolTip>
+                                <ToolTip>
+                                    <StackPanel MaxWidth="340">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Advice.Purpose}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        <TextBlock Text="Obligatoire ?" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                        <TextBlock Text="{Binding Advice.Advice}" TextWrapping="Wrap" />
+                                        <TextBlock Text="Cliquez sur « ? » pour chercher ce nom sur le Web." FontStyle="Italic" Margin="0,8,0,0" TextWrapping="Wrap"
+                                                   Visibility="{Binding Advice.SearchTerm, Converter={StaticResource NullOrEmptyToVisibilityConverter}}" />
+                                    </StackPanel>
+                                </ToolTip>
+                            </DockPanel.ToolTip>
+                            <!-- Pastille « ? » de couleur ; pour un élément non reconnu, un clic lance la recherche sur le Web -->
+                            <Button DockPanel.Dock="Right" Width="20" Height="20" Margin="8,0,0,0" VerticalAlignment="Center"
+                                    Cursor="Help" Tag="{Binding Advice}" Click="HelpButton_Click" AutomationProperties.Name="Aide">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="10" Background="{DynamicResource BrushAccent}">
+                                            <TextBlock Text="?" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource BrushOnAccent}" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
                         <TextBlock Text="{Binding StateText}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" />
                         <TextBlock Text="{Binding StatusMessage}" FontSize="11" Foreground="{StaticResource BrushDanger}" TextWrapping="Wrap"
                                    Visibility="{Binding StatusMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}" />

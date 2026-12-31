@@ -1,7 +1,10 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using V0XCleaner.App.ViewModels;
+using V0XCleaner.Services.Startup;
 
 namespace V0XCleaner.App.Views;
 
@@ -18,6 +21,24 @@ public partial class StartupManagerView : UserControl
                 viewModel.RefreshCommand.Execute(null);
             }
         };
+    }
+
+    /// <summary>Pastille « ? » : ouvre une recherche dans le navigateur, seulement pour un élément non reconnu.</summary>
+    private void HelpButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: StartupAdvice { SearchUri: { } uri } })
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+        {
+            MessageBox.Show("Impossible d'ouvrir le navigateur.", "Recherche Web", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     /// <summary>Menu « ... » d'une ligne : suppression de l'entrée, après confirmation.</summary>
