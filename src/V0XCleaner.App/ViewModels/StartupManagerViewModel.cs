@@ -67,8 +67,6 @@ public partial class StartupManagerViewModel : ObservableObject
         set { if (value) { CurrentTab = 3; } }
     }
 
-    public bool HasEntries => Apps.Count > 0 || Tasks.Count > 0 || ContextGroups.Count > 0 || Services.Count > 0;
-
     public string ContextTabTitle => $"Menu contextuel ({_contextCount})";
 
     public string ServicesTabTitle => $"Services Windows ({Services.Count})";
@@ -152,7 +150,6 @@ public partial class StartupManagerViewModel : ObservableObject
                 Services.Add(new ServiceEntryViewModel(service, _services));
             }
 
-            OnPropertyChanged(nameof(HasEntries));
             OnPropertyChanged(nameof(AppsTabTitle));
             OnPropertyChanged(nameof(TasksTabTitle));
             OnPropertyChanged(nameof(ContextTabTitle));

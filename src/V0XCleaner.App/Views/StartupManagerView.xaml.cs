@@ -10,9 +10,10 @@ public partial class StartupManagerView : UserControl
     public StartupManagerView()
     {
         InitializeComponent();
+        // Rechargé à chaque ouverture de la page : l'état peut avoir changé ailleurs (Gestionnaire des tâches, Paramètres).
         Loaded += (_, _) =>
         {
-            if (DataContext is StartupManagerViewModel { HasEntries: false } viewModel && viewModel.RefreshCommand.CanExecute(null))
+            if (DataContext is StartupManagerViewModel viewModel && viewModel.RefreshCommand.CanExecute(null))
             {
                 viewModel.RefreshCommand.Execute(null);
             }

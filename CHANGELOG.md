@@ -2,6 +2,8 @@
 
 ## Non publié
 
+- Démarrage : la liste est rechargée à chaque ouverture de la page, pour refléter les changements faits dans Windows.
+
 ## 0.2.1
 
 - Registre : chaque sauvegarde .reg a un nom unique (elles ne s'écrasent plus) et les 50 dernières sont conservées.
