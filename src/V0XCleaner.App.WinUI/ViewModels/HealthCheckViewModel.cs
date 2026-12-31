@@ -134,7 +134,9 @@ public partial class HealthCheckViewModel : ObservableObject
 
     public string Headline => CurrentStep switch
     {
-        1 => $"{Categories.Sum(c => c.ItemCount):N0} enregistrements peuvent être supprimés",
+        1 => Categories.Sum(c => c.ItemCount) is var count && count > 1
+            ? $"{count:N0} enregistrements peuvent être supprimés"
+            : $"{count:N0} enregistrement peut être supprimé",
         2 => $"{ByteFormatter.Format(Categories.Sum(c => c.SizeBytes))} peuvent être supprimés",
         3 => $"{(TotalProblems > 1 ? "détectés" : "détecté")} sur votre PC",
         _ => string.Empty

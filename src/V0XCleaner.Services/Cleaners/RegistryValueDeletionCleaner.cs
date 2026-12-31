@@ -68,6 +68,12 @@ public sealed class RegistryValueDeletionCleaner(
                 using var baseKey = RegistryPathHelper.GetBaseKey(hivePrefix);
                 using var subKey = baseKey.OpenSubKey(subKeyPath, writable: true);
                 subKey?.DeleteValue(valueName, throwOnMissingValue: false);
+                if (RegistryPathHelper.ValueExists(keyId, valueName))
+                {
+                    deniedItems.Add(item);
+                    continue;
+                }
+
                 succeeded++;
                 logger.LogInformation("Valeur de registre supprimée : {Id}", item.Id);
             }

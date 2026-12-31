@@ -101,7 +101,7 @@ public partial class OptionsViewModel : ObservableObject
         _updateCheckRepo = current.UpdateCheckRepo;
         _selectedTheme = current.Theme;
         _excludedPathsText = string.Join(Environment.NewLine, current.ExcludedPaths);
-        _startWithWindows = current.StartWithWindows;
+        _startWithWindows = current.StartWithWindows && !WindowsStartupRegistration.IsDisabledByWindows();
         _quarantineEnabled = current.QuarantineEnabled;
         _quarantineRetentionDays = current.QuarantineRetentionDays;
     }

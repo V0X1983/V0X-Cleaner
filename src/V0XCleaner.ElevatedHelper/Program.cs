@@ -57,13 +57,22 @@ internal static class Program
                 {
                     using var parentKey = operation.Path.Length == 0 ? baseKey : baseKey.OpenSubKey(operation.Path, writable: true);
                     parentKey?.DeleteSubKeyTree(operation.Name, throwOnMissingSubKey: false);
-                    return new ElevatedOperationResult(operation.OperationId, true, null);
+
+                    var fullPath = operation.Path.Length == 0 ? operation.Name : $@"{operation.Path}\{operation.Name}";
+                    using var remaining = baseKey.OpenSubKey(fullPath);
+                    return remaining is null
+                        ? new ElevatedOperationResult(operation.OperationId, true, null)
+                        : new ElevatedOperationResult(operation.OperationId, false, "La clé est toujours présente.");
                 }
                 case ElevatedRegistryOperationKind.DeleteValue:
                 {
                     using var subKey = baseKey.OpenSubKey(operation.Path, writable: true);
                     subKey?.DeleteValue(operation.Name, throwOnMissingValue: false);
-                    return new ElevatedOperationResult(operation.OperationId, true, null);
+
+                    using var check = baseKey.OpenSubKey(operation.Path);
+                    return check is null || !check.GetValueNames().Contains(operation.Name, StringComparer.OrdinalIgnoreCase)
+                        ? new ElevatedOperationResult(operation.OperationId, true, null)
+                        : new ElevatedOperationResult(operation.OperationId, false, "La valeur est toujours présente.");
                 }
                 default:
                     return new ElevatedOperationResult(operation.OperationId, false, "Opération inconnue.");

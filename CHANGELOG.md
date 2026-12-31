@@ -2,6 +2,16 @@
 
 ## Non publié
 
+## 0.2.1
+
+- Registre : chaque sauvegarde .reg a un nom unique (elles ne s'écrasent plus) et les 50 dernières sont conservées.
+- Registre : aucune suppression si une clé existante ne peut pas être sauvegardée.
+- Registre : une clé ou valeur toujours présente après suppression n'est plus comptée comme réussie.
+- Nettoyeur et Doublons : si la mise en quarantaine échoue, le fichier est conservé au lieu d'être supprimé définitivement.
+- Analyseur de disque : « Supprimer » est grisé pour les dossiers et fichiers système protégés.
+- Démarrage avec Windows : l'option tient compte d'une désactivation faite dans Windows, et la cocher réactive le démarrage.
+- Désinstalleur : nom lisible pour les composants Windows identifiés par un code.
+- Options : « Quotidien » et « Hebdomadaire » en français ; singulier « 1 enregistrement ».
 - Désinstalleur : tri par clic sur les colonnes Programme/Taille (bascule du sens, en plus du menu de tri existant).
 - Mise à jour de logiciels : les mises à jour qui exigent un redémarrage (ex. pilotes, gros runtimes) ne s'affichent plus à tort comme échouées.
 - Nettoyeur et Registre : l'écran de chargement affiche la catégorie en cours et son nombre d'éléments pendant un gros nettoyage.

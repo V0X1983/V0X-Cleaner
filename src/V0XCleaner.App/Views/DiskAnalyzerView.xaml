@@ -73,7 +73,7 @@
                                             Command="{Binding DataContext.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}" />
                                     <Button Content="Supprimer" Padding="8,3" FontSize="11"
-                                            Click="DeleteButton_Click" Tag="{Binding}" />
+                                            Click="DeleteButton_Click" Tag="{Binding}" IsEnabled="{Binding CanDelete}" />
                                 </StackPanel>
                             </Grid>
                         </Border>

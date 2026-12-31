@@ -46,7 +46,27 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Fréquence :" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource BrushTextSecondary}" />
-                            <ComboBox Grid.Column="1" ItemsSource="{Binding FrequencyOptions}" SelectedItem="{Binding AutoCleanFrequency}" MinWidth="100" Margin="0,0,16,0" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding FrequencyOptions}" SelectedItem="{Binding AutoCleanFrequency}" MinWidth="100" Margin="0,0,16,0">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                    <Setter Property="Text" Value="{Binding}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding}" Value="Daily">
+                                                            <Setter Property="Text" Value="Quotidien" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding}" Value="Weekly">
+                                                            <Setter Property="Text" Value="Hebdomadaire" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                             <TextBlock Grid.Column="2" Text="Heure :" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource BrushTextSecondary}" />
                             <ComboBox Grid.Column="3" ItemsSource="{Binding HourOptions}" SelectedItem="{Binding AutoCleanHour}" MinWidth="60" />
                         </Grid>

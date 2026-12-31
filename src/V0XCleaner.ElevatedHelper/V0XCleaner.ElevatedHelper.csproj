@@ -14,7 +14,7 @@
     <RootNamespace>V0XCleaner.ElevatedHelper</RootNamespace>
     <Product>V0X Cleaner - Assistant d'élévation</Product>
     <Company>V0X</Company>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 

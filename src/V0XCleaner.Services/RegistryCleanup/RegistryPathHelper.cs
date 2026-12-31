@@ -27,6 +27,36 @@ internal static class RegistryPathHelper
         throw new ArgumentOutOfRangeException(nameof(hive), hive, "Ruche de registre non prise en charge.");
     }
 
+    /// <summary>Vrai si la clé existe encore (une clé illisible est considérée comme présente).</summary>
+    public static bool KeyExists(string keyId)
+    {
+        var (hivePrefix, subKeyPath) = SplitKeyId(keyId);
+        try
+        {
+            using var key = GetBaseKey(hivePrefix).OpenSubKey(subKeyPath);
+            return key is not null;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            return true;
+        }
+    }
+
+    /// <summary>Vrai si la valeur existe encore (une clé illisible est considérée comme présente).</summary>
+    public static bool ValueExists(string keyId, string valueName)
+    {
+        var (hivePrefix, subKeyPath) = SplitKeyId(keyId);
+        try
+        {
+            using var key = GetBaseKey(hivePrefix).OpenSubKey(subKeyPath);
+            return key is not null && key.GetValueNames().Contains(valueName, StringComparer.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            return true;
+        }
+    }
+
     /// <summary>Sépare un identifiant "HKLM\Chemin\Vers\Clé" en préfixe de ruche + sous-chemin.</summary>
     public static (string HivePrefix, string SubKeyPath) SplitKeyId(string id)
     {

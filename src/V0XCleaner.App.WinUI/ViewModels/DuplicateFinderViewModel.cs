@@ -145,9 +145,15 @@ public partial class DuplicateFinderViewModel : ObservableObject
 
                     try
                     {
-                        if (!_settings.Current.QuarantineEnabled || _quarantine.Quarantine(filePath) is null)
+                        if (!_settings.Current.QuarantineEnabled)
                         {
                             File.Delete(filePath);
+                        }
+                        else if (_quarantine.Quarantine(filePath) is null)
+                        {
+                            // Fichier personnel : conservé si la quarantaine échoue.
+                            failed++;
+                            continue;
                         }
 
                         deleted++;

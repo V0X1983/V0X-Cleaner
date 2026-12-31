@@ -168,7 +168,7 @@ public partial class DiskAnalyzerViewModel : ObservableObject
             foreach (var node in result)
             {
                 var fraction = maxSize > 0 ? (double)node.SizeBytes / maxSize : 0;
-                Nodes.Add(new FolderSizeNodeViewModel(node, fraction));
+                Nodes.Add(new FolderSizeNodeViewModel(node, fraction, _pathGuard.IsSafeToDelete(node.FullPath, out _)));
             }
 
             var total = result.Sum(n => n.SizeBytes);

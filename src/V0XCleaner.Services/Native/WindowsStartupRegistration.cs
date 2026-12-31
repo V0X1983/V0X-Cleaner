@@ -1,4 +1,5 @@
 using Microsoft.Win32;
+using V0XCleaner.Services.Startup;
 
 namespace V0XCleaner.Services.Native;
 
@@ -7,6 +8,12 @@ public static class WindowsStartupRegistration
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "V0XCleaner";
+
+    private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+
+    /// <summary>Vrai si l'utilisateur a désactivé l'entrée dans Windows (Gestionnaire des tâches, Paramètres).</summary>
+    public static bool IsDisabledByWindows() =>
+        !StartupApprovedHelper.IsEnabled(Registry.CurrentUser, ApprovedKey, ValueName);
 
     public static bool Apply(bool enabled)
     {
@@ -27,6 +34,7 @@ public static class WindowsStartupRegistration
                 }
 
                 key.SetValue(ValueName, $"\"{exe}\"");
+                StartupApprovedHelper.SetEnabled(Registry.CurrentUser, ApprovedKey, ValueName, true);
             }
             else
             {

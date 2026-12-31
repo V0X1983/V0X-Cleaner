@@ -25,7 +25,7 @@ internal static class StartupApprovedHelper
             return true;
         }
 
-        return raw[0] == 0x02;
+        return (raw[0] & 1) == 0; // pair = actif (0x02, 0x06), impair = désactivé (0x03)
     }
 
     public static void SetEnabled(RegistryKey hive, string approvedSubKeyPath, string valueName, bool enabled)

@@ -391,10 +391,37 @@ public sealed class InstalledProgramsCatalog(
         }
     }
 
+    /// <summary>Certains composants Windows ont un GUID pour nom : on lit alors leur manifeste.</summary>
+    private static string ReadableName(AppxPackageDto dto)
+    {
+        var name = dto.Name ?? dto.PackageFullName ?? "Application inconnue";
+        if (!Guid.TryParse(name, out _))
+        {
+            return name;
+        }
+
+        try
+        {
+            var manifest = System.Xml.Linq.XDocument.Load(Path.Combine(dto.InstallLocation ?? string.Empty, "AppxManifest.xml"));
+            var display = manifest.Root?.Elements().FirstOrDefault(e => e.Name.LocalName == "Properties")?
+                .Elements().FirstOrDefault(e => e.Name.LocalName == "DisplayName")?.Value;
+            if (!string.IsNullOrWhiteSpace(display) && !display.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase))
+            {
+                return display;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Xml.XmlException or ArgumentException)
+        {
+            // Manifeste illisible : libellé générique ci-dessous.
+        }
+
+        return $"Composant Windows ({name})";
+    }
+
     private static InstalledProgram ToInstalledProgram(AppxPackageDto dto) => new()
     {
         Id = dto.PackageFullName ?? dto.Name ?? Guid.NewGuid().ToString(),
-        DisplayName = dto.Name ?? dto.PackageFullName ?? "Application inconnue",
+        DisplayName = ReadableName(dto),
         DisplayVersion = dto.VersionString,
         Publisher = dto.Publisher,
         EstimatedSizeBytes = null,

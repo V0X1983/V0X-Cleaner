@@ -12,6 +12,11 @@ public sealed class PathGuard : IPathGuard
 {
     private readonly HashSet<string> _protectedExactPaths;
 
+    private static readonly HashSet<string> SystemRootFiles = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "pagefile.sys", "hiberfil.sys", "swapfile.sys", "DumpStack.log.tmp"
+    };
+
     public PathGuard()
     {
         _protectedExactPaths = BuildProtectedPaths();
@@ -40,6 +45,14 @@ public sealed class PathGuard : IPathGuard
         if (!string.IsNullOrEmpty(root) && string.Equals(normalized, root, StringComparison.OrdinalIgnoreCase))
         {
             reason = "Impossible de supprimer une racine de lecteur.";
+            return false;
+        }
+
+        var fileName = Path.GetFileName(normalized);
+        if (string.Equals(Normalize(Path.GetDirectoryName(normalized) ?? string.Empty), root, StringComparison.OrdinalIgnoreCase)
+            && SystemRootFiles.Contains(fileName))
+        {
+            reason = "Fichier système de Windows.";
             return false;
         }
 

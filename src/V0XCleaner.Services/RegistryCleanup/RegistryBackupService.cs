@@ -15,7 +15,7 @@ namespace V0XCleaner.Services.RegistryCleanup;
 public sealed class RegistryBackupService(ILogger<RegistryBackupService> logger) : IRegistryBackupService
 {
     /// <summary>Nombre de sauvegardes conservées ; les plus anciennes sont supprimées à chaque nouvelle sauvegarde.</summary>
-    private const int MaxBackups = 10;
+    private const int MaxBackups = 50;
 
     public async Task<string?> BackupKeysAsync(IReadOnlyCollection<string> registryKeyPaths, CancellationToken cancellationToken = default)
     {
@@ -31,6 +31,12 @@ public sealed class RegistryBackupService(ILogger<RegistryBackupService> logger)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
+            // Une clé déjà absente n'a rien à sauvegarder (et rien à supprimer).
+            if (!RegistryPathHelper.KeyExists(keyPath))
+            {
+                continue;
+            }
+
             var tempFile = Path.Combine(Path.GetTempPath(), $"v0xcleaner-regexport-{Guid.NewGuid()}.reg");
             try
             {
@@ -41,12 +47,13 @@ public sealed class RegistryBackupService(ILogger<RegistryBackupService> logger)
                     if (!string.IsNullOrWhiteSpace(section))
                     {
                         sections.Add(section);
+                        continue;
                     }
                 }
-                else
-                {
-                    logger.LogWarning("Impossible d'exporter la clé {Key} pour la sauvegarde.", keyPath);
-                }
+
+                // Sauvegarde partielle interdite : sans toutes les clés, aucune suppression.
+                logger.LogWarning("Impossible d'exporter la clé {Key} : nettoyage annulé par précaution.", keyPath);
+                return null;
             }
             finally
             {
@@ -64,7 +71,8 @@ public sealed class RegistryBackupService(ILogger<RegistryBackupService> logger)
         }
 
         Directory.CreateDirectory(AppPaths.RegistryBackupsFolder);
-        var backupFilePath = Path.Combine(AppPaths.RegistryBackupsFolder, $"backup-{DateTime.Now:yyyyMMdd-HHmmss}.reg");
+        // Nom unique : plusieurs lots sont sauvegardés dans la même seconde et ne doivent pas s'écraser.
+        var backupFilePath = Path.Combine(AppPaths.RegistryBackupsFolder, $"backup-{DateTime.Now:yyyyMMdd-HHmmss-fffffff}.reg");
         var combined = "Windows Registry Editor Version 5.00\r\n\r\n" + string.Join("\r\n\r\n", sections) + "\r\n";
         await File.WriteAllTextAsync(backupFilePath, combined, Encoding.Unicode, cancellationToken);
 

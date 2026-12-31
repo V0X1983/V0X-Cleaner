@@ -87,14 +87,22 @@ public sealed class FileDeletionCleaner(
 
     private bool TryRemove(string path, out string? error, out bool quarantined)
     {
-        if (settingsService.Current.QuarantineEnabled && quarantineService.Quarantine(path) is not null)
+        quarantined = false;
+
+        if (!settingsService.Current.QuarantineEnabled)
+        {
+            return FileSystemHelpers.TryDeleteFile(path, out error);
+        }
+
+        if (quarantineService.Quarantine(path) is not null)
         {
             error = null;
             quarantined = true;
             return true;
         }
 
-        quarantined = false;
-        return FileSystemHelpers.TryDeleteFile(path, out error);
+        // Échec de la quarantaine : le fichier reste en place, on ne le détruit jamais à la place.
+        error = File.Exists(path) ? "Mise en quarantaine impossible : fichier conservé." : null;
+        return error is null;
     }
 }

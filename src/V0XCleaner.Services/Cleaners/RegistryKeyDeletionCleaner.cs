@@ -67,6 +67,13 @@ public sealed class RegistryKeyDeletionCleaner(
                 using var baseKey = RegistryPathHelper.GetBaseKey(hivePrefix);
                 using var parentKey = parentPath.Length == 0 ? baseKey : baseKey.OpenSubKey(parentPath, writable: true);
                 parentKey?.DeleteSubKeyTree(leafName, throwOnMissingSubKey: false);
+                if (RegistryPathHelper.KeyExists(item.Id))
+                {
+                    // Aucune exception mais la clé est toujours là (vue HKCR, droits) : pas une réussite.
+                    deniedItems.Add(item);
+                    continue;
+                }
+
                 succeeded++;
                 logger.LogInformation("Clé de registre supprimée : {Id}", item.Id);
             }
