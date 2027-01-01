@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using V0XCleaner.App.Helpers;
 using V0XCleaner.Core.Models;
+using V0XCleaner.Services.Startup;
 
 namespace V0XCleaner.App.ViewModels;
 
@@ -13,6 +14,9 @@ public partial class InstalledProgramViewModel(InstalledProgram program) : Obser
     public string DisplayVersion => Program.DisplayVersion ?? "—";
 
     public string Publisher => Program.Publisher ?? "—";
+
+    /// <summary>Explication affichée dans l'infobulle.</summary>
+    public StartupAdvice Advice { get; } = SoftwareAdvisor.DescribeProgram(program.DisplayName, program.Publisher);
 
     public string FormattedSize => Program.EstimatedSizeBytes is { } bytes ? ByteFormatter.Format(bytes) : "—";
 

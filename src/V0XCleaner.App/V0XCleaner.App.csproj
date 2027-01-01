@@ -27,12 +27,14 @@
     <Product>V0X Cleaner</Product>
     <AssemblyTitle>V0X Cleaner</AssemblyTitle>
     <Company>V0X</Company>
-    <Version>0.2.1</Version>
+    <Version>0.3.0</Version>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>
 
   <ItemGroup>
     <Resource Include="Resources/app.ico" />
+    <Resource Include="Resources/Icons/**/*.png" />
+    <Resource Include="Resources/Backgrounds/*.png" />
   </ItemGroup>
 
   <ItemGroup>

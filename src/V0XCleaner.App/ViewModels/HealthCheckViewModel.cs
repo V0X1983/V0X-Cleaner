@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,6 +7,8 @@ using Microsoft.Extensions.Logging;
 using V0XCleaner.App.Helpers;
 using V0XCleaner.Core.Abstractions;
 using V0XCleaner.Core.Models;
+using V0XCleaner.Services.Scanners;
+using V0XCleaner.Services.Startup;
 
 namespace V0XCleaner.App.ViewModels;
 
@@ -60,7 +63,7 @@ public partial class HealthCheckViewModel : ObservableObject
 {
     private const string PrivacyDescription = "Protégez votre confidentialité en effaçant les traces de vos activités en ligne.";
     private const string SpaceDescription = "Aidez à optimiser votre PC. Récupérez de l'espace disque pour créer de la place pour les fichiers importants.";
-    private const string ProblemsDescription = "Résolvez ces problèmes pour réduire les risques de sécurité et accélérer votre PC.";
+    private const string ProblemsDescription = "Seule la première ligne joue sur la vitesse ; les autres concernent l'entretien et la sécurité.";
 
     private readonly ICleaningCatalog _cleaningCatalog;
     private readonly IRegistryIssueCatalog _registryIssueCatalog;
@@ -68,6 +71,7 @@ public partial class HealthCheckViewModel : ObservableObject
     private readonly ISoftwareUpdater _softwareUpdater;
     private readonly IDriverCatalog _driverCatalog;
     private readonly IMemoryOptimizer _memoryOptimizer;
+    private readonly ISettingsService _settings;
     private readonly ILogger<HealthCheckViewModel> _logger;
 
     private readonly List<HealthCategoryViewModel> _privacy = [];
@@ -87,6 +91,7 @@ public partial class HealthCheckViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsCleaningStep))]
     [NotifyPropertyChangedFor(nameof(IsProblemsStep))]
     [NotifyPropertyChangedFor(nameof(Headline))]
+    [NotifyPropertyChangedFor(nameof(HeadlineHighlight))]
     [NotifyPropertyChangedFor(nameof(HeadlineDescription))]
     [NotifyPropertyChangedFor(nameof(Step1Done))]
     [NotifyPropertyChangedFor(nameof(Step2Done))]
@@ -153,8 +158,10 @@ public partial class HealthCheckViewModel : ObservableObject
 
     public int TotalProblems => Problems.Sum(p => p.Count);
 
-    /// <summary>0 = médiocre, 1 = modéré, 2 = bon état ; position du repère sur la jauge de l'étape « problèmes ».</summary>
-    public int PcStateIndex => TotalProblems == 0 ? 2 : TotalProblems <= 10 ? 1 : 0;
+    private int _slowingCount;
+
+    /// <summary>0 = médiocre, 1 = modéré, 2 = bon état ; ne dépend que de ce qui ralentit vraiment le PC.</summary>
+    public int PcStateIndex => _slowingCount == 0 ? 2 : _slowingCount <= 2 ? 1 : 0;
 
     public string PcStateText => PcStateIndex switch
     {
@@ -165,9 +172,9 @@ public partial class HealthCheckViewModel : ObservableObject
 
     public string PcStateAdvice => PcStateIndex switch
     {
-        2 => "Votre PC est en bonne santé.",
-        1 => "Quelques points à améliorer.",
-        _ => "Votre PC peut faire mieux. Corrigez ce qui le ralentit."
+        2 => "Aucun programme facultatif gourmand ne tourne.",
+        1 => "Un ou deux programmes facultatifs occupent de la mémoire.",
+        _ => "Plusieurs programmes facultatifs ralentissent votre PC."
     };
 
     public HealthCheckViewModel(
@@ -177,6 +184,7 @@ public partial class HealthCheckViewModel : ObservableObject
         ISoftwareUpdater softwareUpdater,
         IDriverCatalog driverCatalog,
         IMemoryOptimizer memoryOptimizer,
+        ISettingsService settings,
         ILogger<HealthCheckViewModel> logger)
     {
         _cleaningCatalog = cleaningCatalog;
@@ -185,6 +193,7 @@ public partial class HealthCheckViewModel : ObservableObject
         _softwareUpdater = softwareUpdater;
         _driverCatalog = driverCatalog;
         _memoryOptimizer = memoryOptimizer;
+        _settings = settings;
         _logger = logger;
     }
 
@@ -222,7 +231,10 @@ public partial class HealthCheckViewModel : ObservableObject
             _space.Clear();
             Problems.Clear();
 
-            var tasks = _cleaningCatalog.GetTasks().Where(t => t.SelectedByDefault).ToList();
+            // La Corbeille est analysée mais jamais cochée d'office : la vider est définitif.
+            var tasks = _cleaningCatalog.GetTasks()
+                .Where(t => t.SelectedByDefault || t.Category == CleanupCategory.RecycleBin)
+                .ToList();
             _privacy.Add(NewCategory("Fichiers temporaires", "Supprimez les fichiers temporaires stockés par les navigateurs web pour protéger votre confidentialité.", "",
                 tasks.Where(t => t.Category == CleanupCategory.BrowserCache)));
             _privacy.Add(NewCategory("Cookies", "Supprimez les données de sites web pour ne plus partager vos préférences et vos informations de connexion.", "",
@@ -237,6 +249,7 @@ public partial class HealthCheckViewModel : ObservableObject
                 tasks.Where(t => t.Section is CleaningSection.ThirdPartyApplications or CleaningSection.Cloud)));
             _space.Add(NewCategory("Corbeille", "Videz votre corbeille pour libérer un espace de stockage précieux.", "",
                 tasks.Where(t => t.Category == CleanupCategory.RecycleBin)));
+            _space[^1].IsSelected = false;
 
             var all = _privacy.Concat(_space).SelectMany(c => c.Tasks.Select(t => (Category: c, Task: t))).ToList();
             var done = 0;
@@ -246,8 +259,15 @@ public partial class HealthCheckViewModel : ObservableObject
                 Loading.Message = $"Analyse : {task.DisplayName}";
                 try
                 {
-                    var scan = await Task.Run(() => task.Scanner.ScanAsync(ct), ct);
-                    category.Found[task] = scan.Items;
+                    var running = Task.Run(() => task.Scanner.ScanAsync(ct), ct);
+                    // Le compteur montre que l'analyse avance pendant un gros dossier.
+                    while (task.Scanner is PathPatternScanner files
+                        && await Task.WhenAny(running, Task.Delay(500)) != running)
+                    {
+                        Loading.Message = $"Analyse : {task.DisplayName} ({files.FoundSoFar:N0} fichiers, {files.FoldersSoFar:N0} dossiers)";
+                    }
+
+                    category.Found[task] = (await running).Items;
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
@@ -303,7 +323,7 @@ public partial class HealthCheckViewModel : ObservableObject
                 Loading.Progress = done * 100.0 / work.Count;
             }
 
-            StatusMessage = $"{ByteFormatter.Format(freed)} libérés.";
+            StatusMessage = $"{ByteFormatter.Format(freed)} nettoyés." + CleanupMessage.PendingSpace(_settings.Current);
         }
         catch (OperationCanceledException)
         {
@@ -370,14 +390,20 @@ public partial class HealthCheckViewModel : ObservableObject
         IsBusy = true;
         var ct = Loading.Begin("Recherche des problèmes...", "Arrêter l'analyse");
         var problems = new List<HealthProblemViewModel>();
+        _slowingCount = 0;
 
         try
         {
             Loading.Message = "Analyse des programmes de démarrage...";
             var startup = await Task.Run(() => _startupManager.GetEntriesAsync(ct), ct);
-            problems.Add(new HealthProblemViewModel("Applications inutiles au démarrage",
-                "Désactivez les applications en arrière-plan au démarrage pour l'accélérer (Outils > Démarrage).",
-                "", Math.Max(0, startup.Count(e => e.IsEnabled) - 5)));
+            var slowing = await Task.Run(() => SlowdownAnalyzer.Find(startup, ReadMemoryByProcess()), ct);
+            _slowingCount = slowing.Count;
+            problems.Add(new HealthProblemViewModel("Programmes de démarrage qui ralentissent",
+                slowing.Count == 0
+                    ? "Aucun programme facultatif connu n'occupe beaucoup de mémoire : en désactiver ne changerait presque rien."
+                    : string.Join(", ", slowing.Select(p => $"{p.Name} ({ByteFormatter.Format(p.MemoryBytes)})"))
+                        + ". Les désactiver libère cette mémoire au prochain démarrage (Outils > Démarrage).",
+                "", slowing.Count));
 
             Loading.Message = "Analyse du registre...";
             var registryCount = 0;
@@ -388,18 +414,18 @@ public partial class HealthCheckViewModel : ObservableObject
             }
 
             problems.Add(new HealthProblemViewModel("Problèmes de registre",
-                "Réparez les entrées de registre orphelines (onglet Registre).", "", registryCount));
+                "Entrées orphelines (onglet Registre). Les réparer n'accélère pas le PC.", "", registryCount));
 
             Loading.Message = "Recherche des applications obsolètes (winget)...";
             var software = await Task.Run(() => _softwareUpdater.ScanAsync(ct), ct);
             problems.Add(new HealthProblemViewModel("Applications obsolètes",
-                "Mettez à jour les applications pour éviter les risques de sécurité (Outils > Mise à jour de logiciels).",
+                "Utile pour la sécurité, pas pour la vitesse (Outils > Mise à jour de logiciels).",
                 "", software.Updates.Count));
 
             Loading.Message = "Recherche des pilotes obsolètes (Windows Update, peut prendre une minute)...";
             var drivers = await Task.Run(() => _driverCatalog.GetAvailableUpdatesAsync(ct), ct);
             problems.Add(new HealthProblemViewModel("Pilotes obsolètes",
-                "Mettez à jour les pilotes pour éviter les risques de sécurité (Outils > Mise à jour de pilotes).",
+                "Utile pour la sécurité et le matériel, rarement pour la vitesse (Outils > Mise à jour de pilotes).",
                 "", drivers.Count));
         }
         catch (OperationCanceledException)
@@ -429,6 +455,20 @@ public partial class HealthCheckViewModel : ObservableObject
         OnPropertyChanged(nameof(PcStateAdvice));
         OnPropertyChanged(nameof(HeadlineHighlight));
         ShowStep(3);
+    }
+
+    private static Dictionary<string, long> ReadMemoryByProcess()
+    {
+        var memory = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        foreach (var process in Process.GetProcesses())
+        {
+            using (process)
+            {
+                memory[process.ProcessName] = memory.GetValueOrDefault(process.ProcessName) + process.PrivateMemorySize64;
+            }
+        }
+
+        return memory;
     }
 
     private static HealthCategoryViewModel NewCategory(string title, string description, string glyph, IEnumerable<CleaningTask> tasks)

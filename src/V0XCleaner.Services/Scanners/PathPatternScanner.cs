@@ -12,6 +12,15 @@ namespace V0XCleaner.Services.Scanners;
 /// </summary>
 public sealed class PathPatternScanner : IScanner
 {
+    private volatile int _foundSoFar;
+
+    /// <summary>Nombre de fichiers trouvés par l'analyse en cours, pour l'affichage.</summary>
+    public int FoundSoFar => _foundSoFar;
+
+    private volatile int _foldersSoFar;
+
+    public int FoldersSoFar => _foldersSoFar;
+
     private readonly IReadOnlyList<string> _patterns;
 
     public PathPatternScanner(string key, CleanupCategory category, IReadOnlyList<string> patterns)
@@ -29,6 +38,10 @@ public sealed class PathPatternScanner : IScanner
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var items = new List<CleanupItem>();
+        _foundSoFar = 0;
+        _foldersSoFar = 0;
+        // %TEMP% et %LocalAppData%\Temp désignent souvent le même dossier : le lire une seule fois.
+        var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var pattern in _patterns)
         {
@@ -40,12 +53,16 @@ public sealed class PathPatternScanner : IScanner
                 {
                     AddFile(resolvedPath, seen, items);
                 }
-                else if (Directory.Exists(resolvedPath))
+                else if (Directory.Exists(resolvedPath) && visited.Add(Path.TrimEndingDirectorySeparator(Path.GetFullPath(resolvedPath))))
                 {
-                    foreach (var file in FileSystemHelpers.EnumerateFilesSafe(resolvedPath))
+                    foreach (var file in FileSystemHelpers.EnumerateFilesSafe(resolvedPath, () =>
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        AddFile(file.FullName, seen, items);
+                        _foldersSoFar++;
+                    }))
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        AddFile(file.FullName, seen, items, file);
                     }
                 }
             }
@@ -54,7 +71,7 @@ public sealed class PathPatternScanner : IScanner
         return Task.FromResult(new ScanResult { Items = items });
     }
 
-    private void AddFile(string fullPath, HashSet<string> seen, List<CleanupItem> items)
+    private void AddFile(string fullPath, HashSet<string> seen, List<CleanupItem> items, FileInfo? info = null)
     {
         if (!seen.Add(fullPath))
         {
@@ -66,7 +83,8 @@ public sealed class PathPatternScanner : IScanner
             Id = fullPath,
             DisplayPath = fullPath,
             Category = Category,
-            SizeBytes = FileSystemHelpers.GetFileSizeSafe(fullPath)
+            SizeBytes = info?.Length ?? FileSystemHelpers.GetFileSizeSafe(fullPath)
         });
+        _foundSoFar = items.Count;
     }
 }

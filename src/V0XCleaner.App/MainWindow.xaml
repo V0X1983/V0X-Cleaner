@@ -23,6 +23,10 @@
             <views:RegistryPageView />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:PrivacyViewModel}">
+            <views:PrivacyView />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:ToolsPageViewModel}">
             <views:ToolsPageView />
         </DataTemplate>
@@ -94,6 +98,7 @@
                         <Style TargetType="ListBoxItem">
                             <Setter Property="Padding" Value="0" />
                             <Setter Property="Margin" Value="8,2" />
+                            <Setter Property="ToolTip" Value="{Binding Help}" />
                             <Setter Property="Height" Value="40" />
                             <Setter Property="Template">
                                 <Setter.Value>
@@ -116,19 +121,28 @@
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:NavigationItem}">
-                            <TextBlock Text="{Binding Title}" FontSize="14">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected}" Value="True">
-                                                <Setter Property="Foreground" Value="{StaticResource BrushAccent}" />
-                                                <Setter Property="FontWeight" Value="SemiBold" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                            <StackPanel Orientation="Horizontal">
+                                <Grid Width="26" Height="26" Margin="0,0,8,0">
+                                    <!-- Les deux images sont superposées : le thème n'en rend qu'une visible. -->
+                                    <Image Source="{Binding Icon}" Opacity="{DynamicResource TiledIconOpacity}"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <Image Source="{Binding DarkIcon}" Opacity="{DynamicResource BareIconOpacity}"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Grid>
+                                <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource BrushAccent}" />
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
@@ -137,7 +151,15 @@
 
         <!-- Contenu de la page sélectionnée -->
         <Border Grid.Column="1" Background="{StaticResource BrushBackground}">
-            <ContentControl Content="{Binding CurrentPage}" />
+            <Grid>
+                <!-- Fond de la section, calé en bas à droite où se trouve le motif ; masqué en thème clair -->
+                <Border Opacity="{DynamicResource PageBackgroundOpacity}" IsHitTestVisible="False">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{Binding BackgroundImage}" Stretch="UniformToFill" AlignmentX="Right" AlignmentY="Bottom" />
+                    </Border.Background>
+                </Border>
+                <ContentControl Content="{Binding CurrentPage}" />
+            </Grid>
         </Border>
     </Grid>
 </Window>

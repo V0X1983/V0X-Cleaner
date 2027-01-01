@@ -9,6 +9,14 @@ public partial class DriversView : UserControl
     public DriversView()
     {
         InitializeComponent();
+        // Recherche lancée à la première ouverture seulement : elle est longue et « Analyser » permet de la refaire.
+        Loaded += (_, _) =>
+        {
+            if (DataContext is DriversViewModel { HasScanned: false } viewModel && viewModel.ScanCommand.CanExecute(null))
+            {
+                viewModel.ScanCommand.Execute(null);
+            }
+        };
     }
 
     private async void InstallButton_Click(object sender, RoutedEventArgs e)

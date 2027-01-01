@@ -25,6 +25,9 @@ public sealed class QuarantineService(ILogger<QuarantineService> logger, string?
 
     private string IndexFilePath => Path.Combine(Root, "index.json");
 
+    /// <summary>Une ligne par fichier déplacé depuis la dernière écriture de l'index.</summary>
+    private string JournalFilePath => Path.Combine(Root, "journal.jsonl");
+
     public QuarantineEntry? Quarantine(string path)
     {
         lock (_lock)
@@ -42,7 +45,6 @@ public sealed class QuarantineService(ILogger<QuarantineService> logger, string?
                 Directory.CreateDirectory(entryFolder);
 
                 var destination = Path.Combine(entryFolder, Path.GetFileName(path));
-                File.Move(path, destination);
 
                 var entry = new QuarantineEntry
                 {
@@ -53,7 +55,13 @@ public sealed class QuarantineService(ILogger<QuarantineService> logger, string?
                     QuarantinedAtUtc = DateTime.UtcNow
                 };
 
+                // Lu avant d'écrire le journal, pour ne pas compter ce fichier deux fois.
                 var entries = LoadIndex();
+
+                // Noté avant le déplacement : un arrêt brutal ne fait pas perdre l'emplacement d'origine.
+                File.AppendAllText(JournalFilePath, JsonSerializer.Serialize(entry) + "\n");
+                File.Move(path, destination);
+
                 entries.Add(entry);
                 if (++_unsaved >= FlushEvery)
                 {
@@ -238,7 +246,13 @@ public sealed class QuarantineService(ILogger<QuarantineService> logger, string?
 
     private List<QuarantineEntry> LoadIndex()
     {
-        return _cache ??= ReadIndexFromDisk();
+        if (_cache is null)
+        {
+            _cache = ReadIndexFromDisk();
+            RecoverFromJournal(_cache);
+        }
+
+        return _cache;
     }
 
     private List<QuarantineEntry> ReadIndexFromDisk()
@@ -258,9 +272,64 @@ public sealed class QuarantineService(ILogger<QuarantineService> logger, string?
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
             logger.LogWarning(ex, "Index de quarantaine illisible, réinitialisation.");
+            KeepDamagedIndex();
         }
 
         return [];
+    }
+
+    private void KeepDamagedIndex()
+    {
+        try
+        {
+            File.Copy(IndexFilePath, $"{IndexFilePath}.illisible-{DateTime.Now:yyyyMMdd-HHmmss}", overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(ex, "Copie de l'index illisible impossible.");
+        }
+    }
+
+    private void RecoverFromJournal(List<QuarantineEntry> entries)
+    {
+        try
+        {
+            if (!File.Exists(JournalFilePath))
+            {
+                return;
+            }
+
+            var known = entries.Select(e => e.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var recovered = 0;
+            foreach (var line in File.ReadLines(JournalFilePath))
+            {
+                QuarantineEntry? entry;
+                try
+                {
+                    entry = JsonSerializer.Deserialize<QuarantineEntry>(line);
+                }
+                catch (JsonException)
+                {
+                    continue; // ligne coupée par l'arrêt brutal
+                }
+
+                if (entry is not null && File.Exists(entry.QuarantinedPath) && known.Add(entry.Id))
+                {
+                    entries.Add(entry);
+                    recovered++;
+                }
+            }
+
+            if (recovered > 0)
+            {
+                logger.LogWarning("{Count} fichier(s) en quarantaine récupéré(s) après une interruption.", recovered);
+                SaveIndex(entries);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(ex, "Journal de quarantaine illisible.");
+        }
     }
 
     private void SaveIndex(List<QuarantineEntry> entries)
@@ -268,7 +337,11 @@ public sealed class QuarantineService(ILogger<QuarantineService> logger, string?
         try
         {
             var json = JsonSerializer.Serialize(entries, JsonOptions);
-            File.WriteAllText(IndexFilePath, json);
+            // Écriture à côté puis remplacement : l'index n'est jamais à moitié écrit.
+            var temporary = IndexFilePath + ".tmp";
+            File.WriteAllText(temporary, json);
+            File.Move(temporary, IndexFilePath, overwrite: true);
+            File.Delete(JournalFilePath);
             _unsaved = 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

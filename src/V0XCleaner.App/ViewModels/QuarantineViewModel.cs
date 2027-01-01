@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using V0XCleaner.App.Helpers;
 using V0XCleaner.Core.Abstractions;
 
 namespace V0XCleaner.App.ViewModels;
@@ -38,11 +39,12 @@ public partial class QuarantineViewModel : ObservableObject
             Entries.Add(vm);
         }
 
+        var size = ByteFormatter.Format(all.Sum(e => e.SizeBytes));
         StatusMessage = all.Count == 0
             ? "La quarantaine est vide."
             : all.Count > MaxDisplayed
-                ? $"{all.Count} fichier(s) en quarantaine — les {MaxDisplayed} plus récents sont affichés (purge automatique après {_settings.Current.QuarantineRetentionDays} jour(s))."
-                : $"{all.Count} fichier(s) en quarantaine (purge automatique après {_settings.Current.QuarantineRetentionDays} jour(s)).";
+                ? $"{all.Count} fichier(s) en quarantaine, {size} encore sur le disque — les {MaxDisplayed} plus récents sont affichés (purge automatique après {_settings.Current.QuarantineRetentionDays} jour(s))."
+                : $"{all.Count} fichier(s) en quarantaine, {size} encore sur le disque (purge automatique après {_settings.Current.QuarantineRetentionDays} jour(s)).";
     }
 
     [RelayCommand]

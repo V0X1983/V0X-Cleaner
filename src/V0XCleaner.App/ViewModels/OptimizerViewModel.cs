@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using V0XCleaner.App.Helpers;
 using V0XCleaner.Core.Abstractions;
 using V0XCleaner.Core.Models;
+using V0XCleaner.Services.Startup;
 
 namespace V0XCleaner.App.ViewModels;
 
@@ -13,6 +14,8 @@ public sealed class ProcessItemViewModel(RunningProcessInfo info)
     public RunningProcessInfo Info { get; } = info;
 
     public string Name => Info.Name;
+
+    public StartupAdvice Advice { get; } = SoftwareAdvisor.DescribeProcess(info.Name);
 
     public string MemoryText => ByteFormatter.Format(Info.MemoryBytes);
 
@@ -37,6 +40,8 @@ public sealed class ProcessItemViewModel(RunningProcessInfo info)
 public sealed class ExcludedProcessViewModel(string name)
 {
     public string Name { get; } = name;
+
+    public StartupAdvice Advice { get; } = SoftwareAdvisor.DescribeProcess(name);
 }
 
 public partial class OptimizerViewModel : ObservableObject

@@ -6,6 +6,7 @@ Outil de nettoyage et d'optimisation pour Windows 11 (C# / .NET 8 / WPF).
 
 - **Nettoyeur** : fichiers temporaires, journaux, miniatures, dumps, Corbeille, navigateurs (Chrome, Edge, Brave, Firefox), applications tierces (définitions extensibles dans `Definitions\app-definitions.json`). Mode simulation.
 - **Registre** : extensions, COM, DLL partagées, polices, désinstalleurs fantômes, raccourcis brisés — avec sauvegarde `.reg` automatique et restauration.
+- **Vie privée** : bloquer l’identifiant publicitaire, les suggestions, le suivi d’activité et la télémétrie ; réversible.
 - **Outils** : bilan de santé, démarrage, désinstalleur, analyseur de disque, doublons, effaceur de disque, restauration système, corbeille de sécurité (Undo).
 - **Options** : nettoyage planifié, surveillance en zone de notification, mises à jour GitHub, thème, exclusions, lancement avec Windows.
 

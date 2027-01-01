@@ -196,13 +196,14 @@ public partial class CleanerPageViewModel : ObservableObject
 
             RecomputeTotal();
             var verb = SimulationMode ? "Simulation terminée" : "Nettoyage terminé";
-            var freedLabel = SimulationMode ? "seraient libérés" : "libérés";
+            var freedLabel = SimulationMode ? "seraient nettoyés" : "nettoyés";
             StatusMessage = failedCount == 0
                 ? $"{verb} : {ByteFormatter.Format(freed)} {freedLabel}."
                 : $"{verb} avec {failedCount} erreur(s) : {ByteFormatter.Format(freed)} {freedLabel}.";
 
             if (mode == OperationMode.Execute)
             {
+                StatusMessage += CleanupMessage.PendingSpace(_settings.Current);
                 HasScanned = false;
                 _settings.Current.LastCleanUtc = DateTime.UtcNow;
                 _settings.Current.LastCleanFreedBytes = freed;

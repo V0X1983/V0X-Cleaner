@@ -50,7 +50,7 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="200" />
+            <ColumnDefinition Width="250" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -66,6 +66,7 @@
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="Padding" Value="0" />
+                            <Setter Property="ToolTip" Value="{Binding Help}" />
                             <Setter Property="Margin" Value="8,2" />
                             <Setter Property="Height" Value="36" />
                             <Setter Property="Template">
@@ -86,7 +87,16 @@
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:NavigationItem}">
-                            <TextBlock Text="{Binding Title}" FontSize="13" />
+                            <StackPanel Orientation="Horizontal">
+                                <Grid Width="24" Height="24" Margin="0,0,8,0">
+                                    <!-- Les deux images sont superposées : le thème n'en rend qu'une visible. -->
+                                    <Image Source="{Binding Icon}" Opacity="{DynamicResource TiledIconOpacity}"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <Image Source="{Binding DarkIcon}" Opacity="{DynamicResource BareIconOpacity}"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Grid>
+                                <TextBlock Text="{Binding Title}" FontSize="13" VerticalAlignment="Center" />
+                            </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>

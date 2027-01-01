@@ -19,23 +19,17 @@
                        Text="Liste, crée et supprime des points de restauration Windows. Nécessite que la protection du système soit activée." />
         </StackPanel>
 
-        <Grid Grid.Row="1" Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <Button Grid.Column="0" Content="Actualiser" Style="{StaticResource PrimaryButtonStyle}"
-                    Command="{Binding RefreshCommand}" MinWidth="110" Margin="0,0,12,0" />
-
-            <TextBox Grid.Column="1" Text="{Binding NewRestorePointDescription, UpdateSourceTrigger=PropertyChanged}"
-                     VerticalContentAlignment="Center" Padding="8,4"
+        <StackPanel Grid.Row="1" Margin="0,0,0,16">
+            <TextBox Text="{Binding NewRestorePointDescription, UpdateSourceTrigger=PropertyChanged}"
+                     VerticalContentAlignment="Center" Padding="8,4" ToolTip="Nom du nouveau point de restauration"
                      Background="{StaticResource BrushSurface}" Foreground="{StaticResource BrushTextPrimary}"
-                     BorderBrush="{StaticResource BrushBorder}" Margin="0,0,12,0" />
-
-            <Button Grid.Column="2" Content="Créer un point de restauration" Padding="12,6" Command="{Binding CreateCommand}" />
-        </Grid>
+                     BorderBrush="{StaticResource BrushBorder}" Margin="0,0,0,10" />
+            <WrapPanel>
+                <Button Content="Actualiser" Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding RefreshCommand}" MinWidth="110" Margin="0,0,12,0" />
+                <Button Content="Créer un point de restauration" Padding="12,6" Command="{Binding CreateCommand}" />
+            </WrapPanel>
+        </StackPanel>
 
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding RestorePoints}">
@@ -61,6 +55,6 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" Foreground="{StaticResource BrushTextSecondary}" Margin="0,16,0,0" />
+        <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="{StaticResource BrushTextSecondary}" Margin="0,16,0,0" />
     </Grid>
 </UserControl>

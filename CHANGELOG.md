@@ -1,7 +1,23 @@
 # Changelog
 
-## Non publié
+## 0.3.0
 
+- Les sessions des navigateurs et la Corbeille Windows ne sont plus cochées d’office (ni vidées par le nettoyage automatique).
+- Corbeille de sécurité : les fichiers restent restaurables même après un arrêt brutal de l’application.
+- Messages plus justes sur l’espace encore occupé par la quarantaine et sur les points de restauration sans droits administrateur.
+- Démarrage et Désinstalleur : plus rien de coupé à la taille de fenêtre par défaut ; « OtherHardware » traduit.
+- Fichiers temporaires : le nettoyage supprime aussi les dossiers vides de plus de 24 h.
+- Bilan de santé : carte « État du PC » plus lisible ; l’analyse affiche le nombre de fichiers trouvés.
+- Analyse et nettoyage : les raccourcis de dossiers (liens, jonctions) ne sont plus suivis.
+- Nouvelle section Vie privée : interrupteurs expliqués et réversibles contre la publicité, le pistage et la télémétrie de Windows et d’Edge, avec un bouton « Tout protéger ».
+- Menu Aide : icône en forme de livre et infobulle. Bouton « Libérer la RAM » : icône et infobulle qui explique son effet.
+- Bilan de santé : seuls les programmes de démarrage facultatifs qui occupent vraiment de la mémoire comptent comme ralentissements ; le nombre de problèmes s'affiche de nouveau dans le titre.
+- Nouvelles icônes dans les menus et nouvelle icône de l’application.
+- Thème sombre : une image de fond par section.
+- Désinstalleur, mises à jour de logiciels et de pilotes, Optimiseur : une pastille « ? » explique chaque élément.
+- Menu Outils : infobulles, et « Optimiseur de performances » n'est plus coupé.
+- Désinstalleur, Corbeille de sécurité et Restauration système : la liste se charge à l'ouverture de la page.
+- Mise à jour de logiciels et de pilotes : la recherche démarre à la première ouverture de la page.
 - Démarrage : une infobulle explique chaque programme, tâche et service (à quoi il sert, s'il est obligatoire) ; pour un programme ou un service non reconnu, un clic sur « ? » lance une recherche Web.
 - Démarrage : la liste est rechargée à chaque ouverture de la page, pour refléter les changements faits dans Windows.
 

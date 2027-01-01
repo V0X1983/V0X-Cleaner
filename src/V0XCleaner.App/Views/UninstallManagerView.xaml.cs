@@ -12,6 +12,14 @@ public partial class UninstallManagerView : UserControl
     public UninstallManagerView()
     {
         InitializeComponent();
+        // La liste des programmes se charge à chaque ouverture de la page.
+        Loaded += (_, _) =>
+        {
+            if (DataContext is UninstallManagerViewModel viewModel && viewModel.RefreshCommand.CanExecute(null))
+            {
+                viewModel.RefreshCommand.Execute(null);
+            }
+        };
     }
 
     private async void ProgramRow_Loaded(object sender, RoutedEventArgs e)

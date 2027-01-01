@@ -6,6 +6,9 @@ namespace V0XCleaner.Services.Startup;
 /// <param name="SearchTerm">Nom à chercher sur le Web ; renseigné seulement pour un programme ou un service non reconnu.</param>
 public sealed record StartupAdvice(string Purpose, string Advice, string? SearchTerm = null)
 {
+    /// <summary>Vrai pour un programme reconnu dont on peut se passer au démarrage.</summary>
+    public bool IsOptional => Advice.StartsWith("Non, facultatif", StringComparison.Ordinal);
+
     /// <summary>Adresse de la recherche : seul le nom est transmis, jamais le chemin du fichier.</summary>
     public Uri? SearchUri => SearchTerm is null
         ? null

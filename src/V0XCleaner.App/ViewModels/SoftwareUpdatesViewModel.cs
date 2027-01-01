@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using V0XCleaner.App.Infrastructure;
 using V0XCleaner.Core.Abstractions;
 using V0XCleaner.Core.Models;
+using V0XCleaner.Services.Startup;
 
 namespace V0XCleaner.App.ViewModels;
 
@@ -15,6 +16,8 @@ public partial class SoftwareUpdateItemViewModel(SoftwareUpdate update) : Observ
     public SoftwareUpdate Update { get; } = update;
 
     public string Name => Update.Name;
+
+    public StartupAdvice Advice { get; } = SoftwareAdvisor.DescribeUpdate(update.Name);
 
     /// <summary>Version installée ; devient la nouvelle version une fois la mise à jour réussie.</summary>
     public string CurrentVersion => IsUpdated ? Update.AvailableVersion : Update.CurrentVersion;
@@ -117,9 +120,13 @@ public partial class SoftwareUpdatesViewModel : ObservableObject
         _logger = logger;
     }
 
+    /// <summary>Vrai dès qu'une recherche a été lancée, même arrêtée ou en échec.</summary>
+    public bool HasScanned { get; private set; }
+
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task ScanAsync()
     {
+        HasScanned = true;
         IsBusy = true;
         StatusMessage = "Recherche des mises à jour (winget)...";
         var ct = Loading.Begin("Recherche de mises à jour de logiciels...");

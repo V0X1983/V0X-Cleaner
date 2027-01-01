@@ -36,9 +36,9 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="36" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="130" />
-                <ColumnDefinition Width="110" />
-                <ColumnDefinition Width="110" />
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="88" />
+                <ColumnDefinition Width="72" />
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="1" Text="Pilotes" Foreground="{StaticResource BrushTextSecondary}" />
             <TextBlock Grid.Column="2" Text="Version" Foreground="{StaticResource BrushTextSecondary}" />
@@ -65,17 +65,19 @@
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="28" />
                                                     <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="130" />
-                                                    <ColumnDefinition Width="110" />
-                                                    <ColumnDefinition Width="110" />
+                                                    <ColumnDefinition Width="90" />
+                                                    <ColumnDefinition Width="88" />
+                                                    <ColumnDefinition Width="72" />
                                                 </Grid.ColumnDefinitions>
                                                 <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"
                                                           Visibility="{Binding Selectable, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                                <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                                           ToolTip="{Binding Title}" Margin="0,0,8,0" />
+                                                <DockPanel Grid.Column="1" HorizontalAlignment="Left" Margin="0,0,8,0">
+                                                    <controls:HelpBadge DockPanel.Dock="Right" Title="{Binding Title}" Question="Est-ce nécessaire ?" Advice="{Binding Advice}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                </DockPanel>
                                                 <TextBlock Grid.Column="2" Text="{Binding VersionText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Grid.Column="3" Text="{Binding DateText}" VerticalAlignment="Center" />
-                                                <Button Grid.Column="4" Content="{Binding ActionLabel}" Padding="8,3" FontSize="11" HorizontalAlignment="Right"
+                                                <Button Grid.Column="4" Content="{Binding ActionLabel}" Padding="8,3" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                         Visibility="{Binding ActionLabel, Converter={StaticResource NullOrEmptyToVisibilityConverter}}"
                                                         Command="{Binding DataContext.RowActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}" />
@@ -92,10 +94,12 @@
 
         <Border Grid.Row="5" Margin="0,12,0,0" Padding="16,12" CornerRadius="8" Background="{StaticResource BrushSurface}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Mise à jour sélectionnée" Style="{StaticResource PrimaryButtonStyle}"
-                        Click="InstallButton_Click" IsEnabled="{Binding HasSelection}" />
-                <Button DockPanel.Dock="Right" Content="Analyser à nouveau" Command="{Binding ScanCommand}" Margin="0,0,12,0" />
-                <Button DockPanel.Dock="Right" Content="Windows Update" Command="{Binding OpenWindowsUpdateCommand}" Margin="0,0,12,0" />
+                <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,8,0,0">
+                    <Button Content="Windows Update" Command="{Binding OpenWindowsUpdateCommand}" Margin="0,0,12,0" />
+                    <Button Content="Analyser à nouveau" Command="{Binding ScanCommand}" Margin="0,0,12,0" />
+                    <Button Content="Mise à jour sélectionnée" Style="{StaticResource PrimaryButtonStyle}"
+                            Click="InstallButton_Click" IsEnabled="{Binding HasSelection}" />
+                </WrapPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding SelectionText}" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding LastScanText}" Foreground="{StaticResource BrushTextSecondary}" FontSize="12" />

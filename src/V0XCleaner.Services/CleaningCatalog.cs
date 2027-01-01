@@ -32,6 +32,7 @@ public sealed class CleaningCatalog(
 
     private IEnumerable<CleaningTask> BuildSystemTasks()
     {
+        string[] tempFolders = ["%Temp%", "%LocalAppData%\\Temp", "%SystemRoot%\\Temp"];
         yield return new CleaningTask
         {
             Key = "system-temp",
@@ -39,13 +40,9 @@ public sealed class CleaningCatalog(
             Description = "Fichiers temporaires de l'utilisateur et du système (%TEMP%, Windows\\Temp).",
             Section = CleaningSection.System,
             Category = CleanupCategory.SystemTemp,
-            Scanner = new PathPatternScanner("system-temp", CleanupCategory.SystemTemp,
-            [
-                "%Temp%",
-                "%LocalAppData%\\Temp",
-                "%SystemRoot%\\Temp"
-            ]),
-            Cleaner = NewFileDeletionCleaner(),
+            Scanner = new PathPatternScanner("system-temp", CleanupCategory.SystemTemp, tempFolders),
+            Cleaner = new EmptyFolderCleaner(NewFileDeletionCleaner(), tempFolders, pathGuard, settingsService,
+                loggerFactory.CreateLogger<EmptyFolderCleaner>()),
             SelectedByDefault = true
         };
 
@@ -73,7 +70,7 @@ public sealed class CleaningCatalog(
             Category = CleanupCategory.RecycleBin,
             Scanner = new RecycleBinScanner(),
             Cleaner = new RecycleBinCleaner(loggerFactory.CreateLogger<RecycleBinCleaner>()),
-            SelectedByDefault = true
+            SelectedByDefault = false
         };
 
         yield return new CleaningTask
@@ -279,7 +276,7 @@ public sealed class CleaningCatalog(
                 $"{userDataPattern}\\*\\Last Tabs"
             ]),
             Cleaner = NewFileDeletionCleaner(),
-            SelectedByDefault = true
+            SelectedByDefault = false
         };
     }
 

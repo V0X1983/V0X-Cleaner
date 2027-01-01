@@ -45,6 +45,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IContextMenuManager, ContextMenuManager>();
         services.AddSingleton<IWindowsServiceManager, WindowsServiceManager>();
 
+        services.AddSingleton<Privacy.IPrivacyRegistry, Privacy.WindowsPrivacyRegistry>();
+        services.AddSingleton<Privacy.IPrivacyManager, Privacy.PrivacyManager>();
+
         return services;
     }
 }

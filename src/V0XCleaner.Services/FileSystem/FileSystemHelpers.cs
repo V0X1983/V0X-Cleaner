@@ -10,55 +10,59 @@ namespace V0XCleaner.Services.FileSystem;
 public static class FileSystemHelpers
 {
     /// <summary>Énumère récursivement les fichiers d'un dossier, en ignorant les sous-dossiers inaccessibles.</summary>
-    public static IEnumerable<FileInfo> EnumerateFilesSafe(string rootDirectory)
+    public static IEnumerable<FileInfo> EnumerateFilesSafe(string rootDirectory, Action? directoryRead = null)
     {
         if (!Directory.Exists(rootDirectory))
         {
             yield break;
         }
 
-        var pending = new Stack<string>();
-        pending.Push(rootDirectory);
+        var pending = new Stack<DirectoryInfo>();
+        pending.Push(new DirectoryInfo(rootDirectory));
 
         while (pending.Count > 0)
         {
             var current = pending.Pop();
-
-            IEnumerable<string> subDirectories = [];
-            IEnumerable<string> files = [];
-
+            List<FileSystemInfo> entries;
             try
             {
-                subDirectories = Directory.EnumerateDirectories(current).ToList();
-                files = Directory.EnumerateFiles(current).ToList();
+                // Une seule lecture par dossier : nom, taille et attributs arrivent ensemble.
+                entries = current.EnumerateFileSystemInfos().ToList();
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or SecurityException)
             {
                 continue;
             }
 
-            foreach (var dir in subDirectories)
-            {
-                pending.Push(dir);
-            }
+            directoryRead?.Invoke();
 
-            foreach (var file in files)
+            foreach (var entry in entries)
             {
-                FileInfo? info = null;
-                try
+                if (entry is FileInfo file)
                 {
-                    info = new FileInfo(file);
+                    yield return file;
                 }
-                catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or SecurityException)
+                // Un lien ou une jonction peut boucler sans fin ou mener hors du dossier analysé.
+                // Seuls les points de réanalyse sont ouverts pour vérifier : c'est coûteux sur des milliers de dossiers.
+                else if (entry is DirectoryInfo directory
+                    && (!directory.Attributes.HasFlag(FileAttributes.ReparsePoint) || !IsLink(directory.FullName)))
                 {
-                    // ignoré
-                }
-
-                if (info is not null)
-                {
-                    yield return info;
+                    pending.Push(directory);
                 }
             }
+        }
+    }
+
+    /// <summary>Vrai pour un lien symbolique ou une jonction (pas pour un dossier OneDrive).</summary>
+    private static bool IsLink(string directory)
+    {
+        try
+        {
+            return new DirectoryInfo(directory).LinkTarget is not null;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or SecurityException)
+        {
+            return true;
         }
     }
 
@@ -152,6 +156,12 @@ public static class FileSystemHelpers
 
         foreach (var subDirectory in subDirectories)
         {
+            // Ne jamais vider la cible d'un lien : elle est hors du dossier à nettoyer.
+            if (IsLink(subDirectory))
+            {
+                continue;
+            }
+
             errors.AddRange(DeleteDirectoryContents(subDirectory));
 
             try

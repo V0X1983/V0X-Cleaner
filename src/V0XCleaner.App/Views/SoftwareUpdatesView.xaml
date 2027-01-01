@@ -66,8 +66,11 @@
                                     <ColumnDefinition Width="160" />
                                 </Grid.ColumnDefinitions>
                                 <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanUpdate}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"
-                                           TextTrimming="CharacterEllipsis" Margin="0,0,8,0" ToolTip="{Binding Name}" />
+                                <DockPanel Grid.Column="1" HorizontalAlignment="Left" Margin="0,0,8,0">
+                                    <controls:HelpBadge DockPanel.Dock="Right" Title="{Binding Name}" Question="Faut-il le mettre à jour ?" Advice="{Binding Advice}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                </DockPanel>
                                 <TextBlock Grid.Column="2" Text="{Binding CurrentVersion}" VerticalAlignment="Center"
                                            Foreground="{StaticResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                                 <TextBlock Grid.Column="3" Text="{Binding AvailableVersion}" VerticalAlignment="Center"

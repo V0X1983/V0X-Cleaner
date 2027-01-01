@@ -9,6 +9,14 @@ public partial class SystemRestoreView : UserControl
     public SystemRestoreView()
     {
         InitializeComponent();
+        // Les points de restauration se chargent à chaque ouverture de la page.
+        Loaded += (_, _) =>
+        {
+            if (DataContext is SystemRestoreViewModel viewModel && viewModel.RefreshCommand.CanExecute(null))
+            {
+                viewModel.RefreshCommand.Execute(null);
+            }
+        };
     }
 
     private async void DeleteButton_Click(object sender, RoutedEventArgs e)

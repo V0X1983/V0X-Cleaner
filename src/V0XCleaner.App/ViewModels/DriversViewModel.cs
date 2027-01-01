@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using V0XCleaner.Core.Abstractions;
 using V0XCleaner.Core.Models;
+using V0XCleaner.Services.Startup;
 
 namespace V0XCleaner.App.ViewModels;
 
@@ -12,6 +13,8 @@ public partial class DriverRowViewModel : ObservableObject
     public string? UpdateId { get; init; }
 
     public required string Title { get; init; }
+
+    public required StartupAdvice Advice { get; init; }
 
     public required string VersionText { get; init; }
 
@@ -150,9 +153,13 @@ public partial class DriversViewModel : ObservableObject
         Rebuild();
     }
 
+    /// <summary>Vrai dès qu'une recherche a été lancée, même arrêtée ou en échec.</summary>
+    public bool HasScanned { get; private set; }
+
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task ScanAsync()
     {
+        HasScanned = true;
         IsBusy = true;
         StatusMessage = null;
         var ct = Loading.Begin("Recherche de pilotes obsolètes...");
@@ -272,11 +279,12 @@ public partial class DriversViewModel : ObservableObject
                 break;
             case 1:
                 Headline = $"{_installed.Count} pilote(s) installé(s)";
-                foreach (var group in _installed.GroupBy(d => string.IsNullOrEmpty(d.DeviceClass) ? "Autres" : d.DeviceClass).OrderBy(g => g.Key))
+                foreach (var group in _installed.GroupBy(d => ClassTitle(d.DeviceClass)).OrderBy(g => g.Key))
                 {
                     var rows = group.Select(d => new DriverRowViewModel
                     {
                         Title = d.DeviceName,
+                        Advice = SoftwareAdvisor.DescribeDriver(d.DeviceName, d.DeviceClass, isUpdate: false),
                         VersionText = d.Version,
                         DateText = d.Date is { } date ? date.ToString("dd/MM/yyyy") : "—"
                     }).ToList();
@@ -303,12 +311,13 @@ public partial class DriversViewModel : ObservableObject
 
     private void AddUpdateGroups(IEnumerable<DriverUpdateInfo> updates, string actionLabel)
     {
-        foreach (var group in updates.GroupBy(u => string.IsNullOrEmpty(u.DeviceClass) ? "Autres" : u.DeviceClass).OrderBy(g => g.Key))
+        foreach (var group in updates.GroupBy(u => ClassTitle(u.DeviceClass)).OrderBy(g => g.Key))
         {
             var rows = group.Select(u => new DriverRowViewModel
             {
                 UpdateId = u.Id,
                 Title = u.Title,
+                Advice = SoftwareAdvisor.DescribeDriver(u.Title, u.DeviceClass, isUpdate: true),
                 VersionText = u.Version,
                 DateText = u.Published is { } date ? date.ToString("dd/MM/yyyy") : "—",
                 Selectable = actionLabel == "Ignorer",
@@ -345,4 +354,9 @@ public partial class DriversViewModel : ObservableObject
         ScanCommand.NotifyCanExecuteChanged();
         HasSelection = !value && SelectedIds().Count > 0;
     }
+
+    private static string ClassTitle(string deviceClass) =>
+        string.IsNullOrEmpty(deviceClass) || deviceClass.Equals("OtherHardware", StringComparison.OrdinalIgnoreCase)
+            ? "Autres matériels"
+            : deviceClass;
 }

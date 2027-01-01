@@ -9,6 +9,7 @@ namespace V0XCleaner.App.ViewModels;
 public partial class SystemRestoreViewModel : ObservableObject
 {
     private readonly ISystemRestoreManager _manager;
+    private readonly IElevationService _elevation;
     private readonly ILogger<SystemRestoreViewModel> _logger;
 
     public ObservableCollection<RestorePointViewModel> RestorePoints { get; } = [];
@@ -22,8 +23,9 @@ public partial class SystemRestoreViewModel : ObservableObject
     [ObservableProperty]
     private string _newRestorePointDescription = "Point de restauration V0X Cleaner";
 
-    public SystemRestoreViewModel(ISystemRestoreManager manager, ILogger<SystemRestoreViewModel> logger)
+    public SystemRestoreViewModel(ISystemRestoreManager manager, IElevationService elevation, ILogger<SystemRestoreViewModel> logger)
     {
+        _elevation = elevation;
         _manager = manager;
         _logger = logger;
     }
@@ -45,7 +47,9 @@ public partial class SystemRestoreViewModel : ObservableObject
 
             StatusMessage = points.Count > 0
                 ? $"{points.Count} point(s) de restauration."
-                : "Aucun point de restauration trouvé (la protection du système est peut-être désactivée).";
+                : _elevation.IsElevated
+                    ? "Aucun point de restauration trouvé (la protection du système est peut-être désactivée)."
+                    : "Windows ne montre les points de restauration qu'à un administrateur : cliquez sur « Relancer en administrateur », en bas à gauche.";
         }
         catch (Exception ex)
         {

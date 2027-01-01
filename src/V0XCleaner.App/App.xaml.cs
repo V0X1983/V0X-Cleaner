@@ -60,6 +60,7 @@ public partial class App : Application
                 services.AddSingleton<SoftwareUpdatesViewModel>();
                 services.AddSingleton<DriversViewModel>();
                 services.AddSingleton<OptimizerViewModel>();
+                services.AddSingleton<PrivacyViewModel>();
                 services.AddSingleton<HelpViewModel>();
                 services.AddSingleton<HealthCheckViewModel>();
                 services.AddSingleton<ToolsPageViewModel>();

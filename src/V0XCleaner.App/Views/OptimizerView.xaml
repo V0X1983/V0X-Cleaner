@@ -1,6 +1,7 @@
 <UserControl x:Class="V0XCleaner.App.Views.OptimizerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:V0XCleaner.App.Controls"
              xmlns:vm="clr-namespace:V0XCleaner.App.ViewModels">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
@@ -133,7 +134,10 @@
                                         <ColumnDefinition Width="170" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <DockPanel HorizontalAlignment="Left">
+                                            <controls:HelpBadge DockPanel.Dock="Right" Title="{Binding Name}" Question="Peut-on le mettre en veille ?" Advice="{Binding Advice}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
                                         <TextBlock Text="{Binding KindText}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" />
                                     </StackPanel>
                                     <TextBlock Grid.Column="1" Text="{Binding MemoryText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -166,7 +170,10 @@
                                         <ColumnDefinition Width="170" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <DockPanel HorizontalAlignment="Left">
+                                            <controls:HelpBadge DockPanel.Dock="Right" Title="{Binding Name}" Question="Peut-on le mettre en veille ?" Advice="{Binding Advice}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
                                         <TextBlock Text="{Binding KindText}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" />
                                     </StackPanel>
                                     <TextBlock Grid.Column="1" Text="{Binding MemoryText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -195,7 +202,10 @@
                                     <Button DockPanel.Dock="Right" Content="Réinclure" Padding="8,3" FontSize="11" VerticalAlignment="Center"
                                             Command="{Binding DataContext.IncludeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                             CommandParameter="{Binding}" />
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <controls:HelpBadge DockPanel.Dock="Right" Title="{Binding Name}" Question="Peut-on le mettre en veille ?" Advice="{Binding Advice}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
                                 </DockPanel>
                             </Border>
                         </DataTemplate>
@@ -209,7 +219,12 @@
             <DockPanel LastChildFill="True">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding LastAnalysisText}" VerticalAlignment="Center" Margin="0,0,16,0" />
-                    <Button Content="Libérer la RAM" Command="{Binding FreeMemoryCommand}" Margin="0,0,12,0" />
+                    <Button Command="{Binding FreeMemoryCommand}" ToolTip="Reprend la mémoire que les programmes ouverts gardent sans s'en servir.&#x0a;Rien n'est fermé. Le gain est temporaire : ils la reprennent au besoin,&#x0a;ce qui peut les ralentir un court instant." Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE950;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Libérer la RAM" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Content="Analyser à nouveau" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RefreshCommand}" />
                 </StackPanel>
                 <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource BrushTextSecondary}" VerticalAlignment="Center" TextWrapping="Wrap" />

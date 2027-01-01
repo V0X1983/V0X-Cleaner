@@ -9,6 +9,14 @@ public partial class QuarantineView : UserControl
     public QuarantineView()
     {
         InitializeComponent();
+        // Rechargé à chaque ouverture : le Nettoyeur a pu ajouter des fichiers entre-temps.
+        Loaded += (_, _) =>
+        {
+            if (DataContext is QuarantineViewModel viewModel && viewModel.RefreshCommand.CanExecute(null))
+            {
+                viewModel.RefreshCommand.Execute(null);
+            }
+        };
     }
 
     private void PurgeAllButton_Click(object sender, RoutedEventArgs e)

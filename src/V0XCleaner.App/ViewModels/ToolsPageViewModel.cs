@@ -12,15 +12,15 @@ public partial class ToolsPageViewModel : ObservableObject
     public IReadOnlyList<NavigationItem> ToolItems { get; } =
     [
         new NavigationItem { Key = "startup", Title = "Démarrage", Glyph = "" },
-        new NavigationItem { Key = "uninstall", Title = "Désinstalleur", Glyph = "" },
+        new NavigationItem { Key = "uninstall", Title = "Désinstalleur", Glyph = "", Help = "Voir les programmes installés et désinstaller ceux dont vous ne vous servez plus." },
         new NavigationItem { Key = "disk-analyzer", Title = "Analyseur de disque", Glyph = "" },
         new NavigationItem { Key = "duplicates", Title = "Doublons", Glyph = "" },
         new NavigationItem { Key = "drive-wiper", Title = "Effaceur de disque", Glyph = "" },
         new NavigationItem { Key = "system-restore", Title = "Restauration système", Glyph = "" },
         new NavigationItem { Key = "quarantine", Title = "Corbeille de sécurité", Glyph = "" },
-        new NavigationItem { Key = "software-updates", Title = "Mise à jour de logiciels", Glyph = "" },
-        new NavigationItem { Key = "drivers", Title = "Mise à jour de pilotes", Glyph = "" },
-        new NavigationItem { Key = "optimizer", Title = "Optimiseur de performances", Glyph = "" }
+        new NavigationItem { Key = "software-updates", Title = "Mise à jour de logiciels", Glyph = "", Help = "Chercher et installer les nouvelles versions de vos logiciels." },
+        new NavigationItem { Key = "drivers", Title = "Mise à jour de pilotes", Glyph = "", Help = "Les pilotes font fonctionner votre matériel. Voir et installer ceux que Windows Update propose." },
+        new NavigationItem { Key = "optimizer", Title = "Optimiseur de performances", Glyph = "", Help = "Voir ce qui consomme de la mémoire et mettre en veille ce qui ne sert pas." }
     ];
 
     [ObservableProperty]
